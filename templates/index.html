@@ -13,7 +13,7 @@
             --tile-highlight: #ffffff;
             --table-green: #1a5c38;
         }
-        body { background: radial-gradient(circle at center, #2c3e50 0%, #000000 100%); font-family: 'Segoe UI', sans-serif; color: white; height: 100vh; overflow: hidden; margin: 0; }
+        body { background: radial-gradient(circle at center, #2c3e50 0%, #000000 100%); font-family: 'Microsoft YaHei', sans-serif; color: white; height: 100vh; width: 100vw; overflow: hidden; margin: 0; }
         
         .tile {
             width: 42px; height: 58px;
@@ -25,9 +25,6 @@
             position: relative;
         }
         .tile img { width: 85%; height: 85%; object-fit: contain; }
-        .tile:hover { transform: translateY(-4px) scale(1.05); box-shadow: 1px 1px 0px var(--tile-side), 3px 3px 10px rgba(0,0,0,0.5); z-index: 10; }
-        .tile:active { transform: translateY(1px); box-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
-
         .tile-small { width: 28px; height: 38px; box-shadow: 1px 1px 0px var(--tile-side), 2px 2px 3px rgba(0,0,0,0.3); margin: 1px; }
         
         .mahjong-table { 
@@ -36,7 +33,7 @@
             background-size: 20px 20px; 
             box-shadow: inset 0 0 100px rgba(0,0,0,0.5); 
             border: 8px solid #3e2723; border-radius: 20px;
-            height: calc(100vh - 32px);
+            height: 100%; width: 100%;
             display: grid;
             grid-template-areas: 
                 ". top ."
@@ -44,169 +41,156 @@
                 ". bot .";
             grid-template-columns: 1fr 2fr 1fr;
             grid-template-rows: 1fr 2fr 1.5fr;
-            padding: 20px; gap: 20px;
+            padding: 10px; gap: 10px;
         }
 
-        .discard-pool { display: flex; flex-wrap: wrap; gap: 2px; align-content: flex-start; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.1); }
-        .player-label { font-size: 10px; font-weight: 900; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 4px; }
+        .discard-pool { display: flex; flex-wrap: wrap; gap: 2px; align-content: flex-start; padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.1); min-height: 40px; }
+        .player-label { font-size: 12px; font-weight: 900; color: rgba(255,255,255,0.3); margin-bottom: 4px; transition: all 0.3s; display: flex; items-center; gap: 4px; }
+        .player-label.active { color: #fbbf24; text-shadow: 0 0 10px #fbbf24; transform: scale(1.1); }
+        .player-label.active::after { content: '◀ 当前'; font-size: 8px; animation: pulse 1s infinite; }
 
         .glass-panel { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1.5rem; }
         .recommend-badge { position: absolute; top: -8px; right: -8px; background: #f59e0b; color: white; font-size: 8px; font-weight: 900; padding: 2px 6px; border-radius: 999px; border: 1px solid #fff; }
         
         .action-button { transition: all 0.2s; border: 1px solid rgba(255,255,255,0.1); }
-        .action-button:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
-
-        .shanten-badge { font-size: 9px; font-weight: 900; padding: 1px 6px; border-radius: 4px; }
+        .shanten-badge { font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 4px; }
         
         .tile-wrapper { position: relative; display: inline-block; }
-        .tile-num { 
-            position: absolute; top: -2px; right: -2px; 
-            background: rgba(0,0,0,0.8); color: white; 
-            font-size: 8px; font-weight: 900; 
-            width: 12px; height: 12px; 
-            display: flex; align-items: center; justify-content: center; 
-            border-radius: 2px; border: 1px solid rgba(255,255,255,0.2);
-            pointer-events: none;
-            z-index: 5;
-        }
+        .tile-num { position: absolute; top: -2px; right: -2px; background: rgba(0,0,0,0.8); color: white; font-size: 8px; font-weight: 900; width: 12px; height: 12px; display: flex; align-items: center; justify-content: center; border-radius: 2px; border: 1px solid rgba(255,255,255,0.2); pointer-events: none; z-index: 5; }
 
         ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+
+        .wind-selector { cursor: pointer; transition: all 0.2s; padding: 4px 12px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid transparent; }
+        .wind-selector:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); }
+        
+        .meld-opt-btn.active { background: #a855f7; border-color: #a855f7; color: white; }
+        .chi-option { cursor: pointer; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 8px; background: rgba(255,255,255,0.05); transition: all 0.2s; }
+        .chi-option:hover { background: rgba(255,255,255,0.1); border-color: #a855f7; }
+        .chi-option.active { border-color: #a855f7; background: rgba(168, 85, 247, 0.2); }
     </style>
 </head>
-<body class="p-4 overflow-hidden">
-    <div class="h-full grid grid-cols-12 gap-6">
-        
-        <!-- 左侧：战局中心 -->
-        <div class="col-span-8 flex flex-col h-full">
-            <div class="mahjong-table flex-1">
-                <!-- 对家 (Opposite) -->
-                <div style="grid-area: top" class="flex flex-col items-center">
-                    <span class="player-label">Opposite (对家)</span>
-                    <div id="pool-duimen" class="discard-pool w-64 h-24"></div>
-                    <div id="packs-duimen" class="flex mt-2"></div>
-                </div>
-
-                <!-- 上家 (Left) -->
-                <div style="grid-area: left" class="flex flex-col items-center justify-center">
-                    <span class="player-label">Left (上家)</span>
-                    <div id="pool-shang" class="discard-pool w-32 h-64"></div>
-                    <div id="packs-shang" class="flex flex-col mt-2"></div>
-                </div>
-
-                <!-- 下家 (Right) -->
-                <div style="grid-area: right" class="flex flex-col items-center justify-center">
-                    <span class="player-label">Right (下家)</span>
-                    <div id="pool-shimo" class="discard-pool w-32 h-64"></div>
-                    <div id="packs-shimo" class="flex flex-col mt-2"></div>
-                </div>
-
-                <!-- 中央信息区 -->
-                <div style="grid-area: mid" class="flex flex-col items-center justify-center">
-                    <div class="bg-black/40 px-8 py-6 rounded-3xl border border-white/10 text-center">
-                        <div class="flex gap-4 mb-2">
-                            <div class="flex flex-col">
-                                <span class="text-[10px] text-gray-500 font-bold">圈风</span>
-                                <span id="val-prevalent" class="text-2xl font-black text-amber-500">东</span>
-                            </div>
-                            <div class="w-px h-10 bg-white/10"></div>
-                            <div class="flex flex-col">
-                                <span class="text-[10px] text-gray-400 font-bold">门风</span>
-                                <span id="val-seat" class="text-2xl font-black text-emerald-500">东</span>
-                            </div>
+<body class="p-4 h-screen w-screen flex gap-4 overflow-hidden">
+    
+    <!-- 左侧：战局中心 -->
+    <div class="flex-grow h-full min-w-0">
+        <div class="mahjong-table h-full w-full">
+            <div style="grid-area: top" class="flex flex-col items-center min-h-0">
+                <span id="label-2" class="player-label">对家 (Opposite)</span>
+                <div id="pool-duimen" class="discard-pool w-64 h-24 flex-shrink-0"></div>
+                <div id="packs-duimen" class="flex mt-2 h-10 gap-1"></div>
+            </div>
+            <div style="grid-area: left" class="flex flex-col items-center justify-center min-h-0">
+                <span id="label-1" class="player-label">上家 (Left)</span>
+                <div id="pool-shang" class="discard-pool w-32 h-64 flex-shrink-0"></div>
+                <div id="packs-shang" class="flex flex-col mt-2 w-10 gap-1"></div>
+            </div>
+            <div style="grid-area: right" class="flex flex-col items-center justify-center min-h-0">
+                <span id="label-3" class="player-label">下家 (Right)</span>
+                <div id="pool-shimo" class="discard-pool w-32 h-64 flex-shrink-0"></div>
+                <div id="packs-shimo" class="flex flex-col mt-2 w-10 gap-1"></div>
+            </div>
+            <div style="grid-area: mid" class="flex flex-col items-center justify-center">
+                <div class="bg-black/40 px-8 py-6 rounded-3xl border border-white/10 text-center relative min-w-[200px]">
+                    <div class="flex gap-6 mb-4 justify-center">
+                        <div class="flex flex-col items-center wind-selector" onclick="togglePrevalent()">
+                            <span class="text-[10px] text-gray-500 font-bold mb-1">圈风</span>
+                            <span id="val-prevalent" class="text-3xl font-black text-amber-500">东</span>
                         </div>
-                        <div id="game-status" class="text-[10px] font-black tracking-widest text-blue-400 mt-2 uppercase">Waiting for Setup</div>
+                        <div class="w-px h-12 bg-white/10 self-center"></div>
+                        <div class="flex flex-col items-center wind-selector" onclick="toggleSeat()">
+                            <span class="text-[10px] text-gray-400 font-bold mb-1">门风</span>
+                            <span id="val-seat" class="text-3xl font-black text-emerald-500">东</span>
+                        </div>
                     </div>
+                    <div id="game-status" class="text-[10px] font-black tracking-widest text-blue-400 uppercase">设置风位与手牌</div>
                 </div>
+            </div>
+            <div style="grid-area: bot" class="flex flex-col items-center justify-end min-h-0 pb-2">
+                <div id="my-packs" class="flex gap-2 mb-4 h-14 items-end"></div>
+                <div class="flex gap-1.5 justify-center mb-2 h-16 items-end" id="my-hand"></div>
+                <span id="label-0" class="player-label">我 (Me)</span>
+                <div id="pool-me" class="discard-pool w-64 h-20 opacity-50 flex-shrink-0"></div>
+            </div>
+        </div>
+    </div>
 
-                <!-- 我 (Bottom) -->
-                <div style="grid-area: bot" class="flex flex-col items-center justify-end">
-                    <div id="my-packs" class="flex gap-2 mb-4"></div>
-                    <div class="flex gap-1.5 justify-center mb-2" id="my-hand"></div>
-                    <span class="player-label">You (我)</span>
-                    <div id="pool-me" class="discard-pool w-64 h-20 opacity-50"></div>
+    <!-- 右侧：指令台 -->
+    <div class="w-[380px] flex-shrink-0 flex flex-col gap-4 h-full">
+        <div class="glass-panel p-4 flex-none">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-xs font-black text-gray-500 uppercase tracking-widest">对局控制</h3>
+                <div class="flex gap-2">
+                    <button onclick="undo()" class="text-[10px] font-black text-amber-500 hover:text-amber-400 transition-colors">撤销</button>
+                    <button onclick="resetAll()" class="text-[10px] font-black text-red-500 hover:text-red-400 transition-colors">重置</button>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="showMeldModal()" class="py-2 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/30 font-bold text-xs hover:bg-purple-500/30 transition-all">⚡ 鸣牌修正</button>
+                <div class="flex justify-center items-center bg-black/20 rounded-xl border border-white/5 gap-1 px-2">
+                    <span class="text-[8px] text-gray-500 mr-1">轮次</span>
+                    <button onclick="setTurn(1)" class="w-5 h-5 rounded bg-white/5 text-[8px]">左</button>
+                    <button onclick="setTurn(2)" class="w-5 h-5 rounded bg-white/5 text-[8px]">对</button>
+                    <button onclick="setTurn(3)" class="w-5 h-5 rounded bg-white/5 text-[8px]">右</button>
+                    <button onclick="setTurn(0)" class="w-5 h-5 rounded bg-white/5 text-[8px]">我</button>
                 </div>
             </div>
         </div>
 
-        <!-- 右侧：军师指令台 -->
-        <div class="col-span-4 flex flex-col gap-4 h-full">
-            
-            <!-- 阶段控制 (Flow Control) -->
-            <div class="glass-panel p-5">
-                <h3 class="text-xs font-black text-gray-500 uppercase tracking-widest mb-4">Game Flow</h3>
-                <div class="grid grid-cols-2 gap-3">
-                    <button onclick="startMyTurn()" class="action-button p-4 rounded-2xl flex flex-col items-center bg-emerald-500/20 text-emerald-400 border-emerald-500/30">
-                        <span class="text-2xl mb-1">摸</span>
-                        <span class="text-[10px] font-black">我方摸牌</span>
-                    </button>
-                    <button onclick="showOpponentDiscardModal()" class="action-button p-4 rounded-2xl flex flex-col items-center bg-blue-500/10 text-blue-400">
-                        <span class="text-2xl mb-1">出</span>
-                        <span class="text-[10px] font-black">对手出牌</span>
-                    </button>
-                </div>
+        <div class="glass-panel flex flex-col p-5 flex-1 min-h-0 overflow-hidden">
+            <div class="flex justify-between items-center mb-3 flex-none">
+                <h3 class="text-xs font-black text-gray-400 uppercase">AI 最佳策略建议</h3>
+                <div id="ai-status" class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_#10b981]"></div>
             </div>
+            <div id="rec-container" class="flex-1 overflow-y-auto space-y-3 pr-1"></div>
+        </div>
 
-            <!-- AI 核心建议 -->
-            <div class="glass-panel flex-1 flex flex-col p-6 min-h-0">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-xs font-black text-gray-400 uppercase">AI Strategy</h3>
-                    <div id="ai-status" class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_10px_#10b981]"></div>
-                </div>
-                
-                <div id="rec-container" class="flex-1 overflow-y-auto space-y-3">
-                    <!-- 动态生成建议 -->
-                    <div class="text-center py-12 opacity-20">
-                        <p class="text-sm font-bold">等待对局开始...</p>
-                    </div>
-                </div>
+        <div class="glass-panel p-4 flex-none border-t-4 border-amber-500/50">
+            <div class="flex justify-between items-center mb-2">
+                <span id="picker-title" class="text-[10px] font-black text-amber-500 uppercase">全能输入 (Omni-Input)</span>
+                <span id="picker-hint" class="text-[10px] font-bold text-gray-500">点击弃牌</span>
             </div>
-
-            <!-- 牌库 (Quick Picker) -->
-            <div class="glass-panel p-5 flex flex-col min-h-0">
-                <div class="flex justify-between items-center mb-3">
-                    <span id="picker-title" class="text-[10px] font-black text-gray-500 uppercase">Hand Initializer</span>
-                    <button onclick="resetAll()" class="text-[10px] text-red-400 font-bold">RESET</button>
-                </div>
-                <div id="tile-picker" class="flex-1 overflow-y-auto space-y-1.5">
-                    <!-- Rows will be injected here via JS -->
-                </div>
-            </div>
+            <div id="tile-picker" class="grid gap-1.5"></div>
         </div>
     </div>
 
     <!-- Modals -->
     <div id="modal-overlay" class="hidden fixed inset-0 bg-black/90 backdrop-blur-md z-[100] flex items-center justify-center p-6">
-        
-        <!-- 对手出牌 Modal -->
-        <div id="modal-opponent" class="hidden glass-panel p-8 max-w-md w-full">
-            <h2 class="text-xl font-black mb-6">谁打出了哪张牌？</h2>
-            <div class="grid grid-cols-3 gap-3 mb-8">
-                <button onclick="selSource(1)" id="src-1" class="p-4 rounded-2xl bg-white/5 border border-white/10 font-black text-xs">上家 (Left)</button>
-                <button onclick="selSource(2)" id="src-2" class="p-4 rounded-2xl bg-white/5 border border-white/10 font-black text-xs">对家 (Opp)</button>
-                <button onclick="selSource(3)" id="src-3" class="p-4 rounded-2xl bg-white/5 border border-white/10 font-black text-xs">下家 (Right)</button>
-            </div>
-            <div id="modal-tile-grid" class="flex flex-wrap justify-center gap-1.5 max-h-64 overflow-y-auto mb-8 bg-black/20 p-4 rounded-2xl"></div>
-            <div class="flex gap-4">
-                <button onclick="closeModals()" class="flex-1 py-4 text-gray-500 font-bold">取消</button>
-                <button onclick="confirmOpponentDiscard()" class="flex-1 py-4 bg-blue-600 rounded-2xl font-black">确认并分析</button>
-            </div>
-        </div>
-
-        <!-- 响应决策 Modal (CHI/PENG/HU) -->
+        <!-- Self Reaction Modal -->
         <div id="modal-reaction" class="hidden glass-panel p-8 max-w-lg w-full">
-            <div class="text-center mb-8">
-                <span class="text-xs font-black text-amber-500 uppercase tracking-widest">AI Detection</span>
-                <h2 class="text-3xl font-black mt-2">发现可执行动作</h2>
-            </div>
+            <h2 class="text-3xl font-black mb-8 text-center">AI 提醒</h2>
             <div id="reaction-list" class="space-y-4 mb-8"></div>
-            <button onclick="ignoreReaction()" class="w-full py-4 bg-white/5 border border-white/10 rounded-2xl font-black text-gray-400 hover:bg-white/10">不响，我过 (PASS)</button>
+            <button onclick="ignoreReaction()" class="w-full py-4 bg-white/5 border border-white/10 rounded-2xl font-black text-gray-400">跳过</button>
         </div>
 
-        <!-- 副露/杠 Modal -->
-        <div id="modal-pack" class="hidden glass-panel p-8 max-w-md w-full">
-            <h2 class="text-xl font-black mb-6">执行鸣牌操作</h2>
-            <div id="pack-options" class="grid grid-cols-1 gap-3"></div>
+        <!-- Meld Modal (Improved) -->
+        <div id="modal-meld" class="hidden glass-panel p-6 max-w-md w-full">
+            <h2 class="text-lg font-black mb-4 text-center text-purple-400">对手鸣牌录入</h2>
+            <div class="mb-4">
+                <p class="text-[10px] text-gray-500 font-bold mb-2 uppercase">谁鸣牌 (Who)</p>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setMeldTarget(1)" id="meld-target-1" class="meld-opt-btn p-3 rounded-lg bg-white/5 border border-white/10 text-xs font-bold transition-all">上家</button>
+                    <button onclick="setMeldTarget(2)" id="meld-target-2" class="meld-opt-btn p-3 rounded-lg bg-white/5 border border-white/10 text-xs font-bold transition-all">对家</button>
+                    <button onclick="setMeldTarget(3)" id="meld-target-3" class="meld-opt-btn p-3 rounded-lg bg-white/5 border border-white/10 text-xs font-bold transition-all">下家</button>
+                </div>
+            </div>
+            <div class="mb-4">
+                <p class="text-[10px] text-gray-500 font-bold mb-2 uppercase">动作 (Action)</p>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="setMeldType('CHI')" id="meld-type-CHI" class="meld-opt-btn p-2 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold transition-all">吃</button>
+                    <button onclick="setMeldType('PENG')" id="meld-type-PENG" class="meld-opt-btn p-2 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold transition-all">碰</button>
+                    <button onclick="setMeldType('GANG')" id="meld-type-GANG" class="meld-opt-btn p-2 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold transition-all">明杠</button>
+                    <button onclick="setMeldType('ANGANG')" id="meld-type-ANGANG" class="meld-opt-btn p-2 rounded-lg bg-white/5 border border-white/10 text-[10px] font-bold transition-all">暗杠</button>
+                </div>
+            </div>
+            <div class="mb-6">
+                <p id="meld-options-hint" class="text-[10px] text-gray-500 font-bold mb-2 uppercase">选择具体牌型 (基于最后一张弃牌)</p>
+                <div id="meld-options-grid" class="flex flex-col gap-2"></div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeModals()" class="flex-1 py-3 text-gray-500 font-bold text-xs">取消</button>
+                <button onclick="confirmMeld()" class="flex-1 py-3 bg-purple-600 rounded-xl font-bold text-xs">确认执行</button>
+            </div>
         </div>
     </div>
 
@@ -219,172 +203,199 @@
             'f1': 'Ton.svg', 'f2': 'Nan.svg', 'f3': 'Shaa.svg', 'f4': 'Pei.svg', 'j1': 'Chun.svg', 'j2': 'Hatsu.svg', 'j3': 'Haku.svg'
         };
         const WIND_NAMES = ["东", "南", "西", "北"];
+        const PLAYER_NAMES = ["我", "上家", "对家", "下家"];
+        const PLAYER_KEYS = ['me', 'shang', 'duimen', 'shimo'];
 
-        // Match State
-        let ctx = {
-            prevalent_wind: 0,
-            seat_wind: 0,
-            me: { hand: [], discards: [], packs: [] },
-            shimo: { discards: [], packs: [] },
-            duimen: { discards: [], packs: [] },
-            shang: { discards: [], packs: [] }
-        };
+        let ctx = { prevalent_wind: 0, seat_wind: 0, turn: 0, me: { hand: [], discards: [], packs: [] }, shimo: { discards: [], packs: [] }, duimen: { discards: [], packs: [] }, shang: { discards: [], packs: [] } };
+        let history = [];
+        let lastDiscard = null; // { player: 'me', tile: 'w1' }
+        let gamePhase = 'setup';
+        let meldState = { target: null, type: null, middleTile: null };
 
-        let tempSource = null;
-        let tempTile = null;
-        let gamePhase = 'setup'; // 'setup', 'playing', 'my_turn', 'opponent_reaction'
+        function saveHistory() { history.push({ ctx: JSON.parse(JSON.stringify(ctx)), lastDiscard: lastDiscard ? {...lastDiscard} : null }); if (history.length > 30) history.shift(); }
+        function undo() { if (history.length === 0) return alert("无可撤销"); const s = history.pop(); ctx = s.ctx; lastDiscard = s.lastDiscard; renderTable(); }
+        function getTileUrl(id) { return STATIC_BASE + TILE_MAP[id.toLowerCase()]; }
 
-        function getTileUrl(id) { return STATIC_BASE + TILE_MAP[id]; }
+        function togglePrevalent() { ctx.prevalent_wind = (ctx.prevalent_wind + 1) % 4; renderTable(); checkSetupComplete(); }
+        function toggleSeat() { ctx.seat_wind = (ctx.seat_wind + 1) % 4; renderTable(); checkSetupComplete(); }
+
+        function checkSetupComplete() {
+            if (gamePhase === 'setup' && ctx.me.hand.length === 13) {
+                gamePhase = 'playing';
+                renderTable();
+            }
+        }
 
         function init() {
-            const picker = document.getElementById('tile-picker');
-            picker.innerHTML = ''; // Clear
-            
-            const rows = [
-                { type: 'w', label: '万', color: 'text-red-400' },
-                { type: 'b', label: '筒', color: 'text-blue-400' },
-                { type: 't', label: '条', color: 'text-emerald-400' },
-                { type: 'z', label: '字', color: 'text-amber-400' }
-            ];
-
+            const picker = document.getElementById('tile-picker'); picker.innerHTML = '';
+            const rows = [{ type: 'w', label: '万', color: 'text-red-400' }, { type: 'b', label: '筒', color: 'text-blue-400' }, { type: 't', label: '条', color: 'text-emerald-400' }, { type: 'z', label: '字', color: 'text-amber-400' }];
             rows.forEach(row => {
-                const rowEl = document.createElement('div');
-                rowEl.className = "flex items-center gap-3";
+                const rowEl = document.createElement('div'); rowEl.className = "flex items-center gap-2"; 
                 rowEl.innerHTML = `<span class="text-[10px] font-black opacity-40 w-4 shrink-0 text-center ${row.color}">${row.label}</span>`;
-                const listEl = document.createElement('div');
-                listEl.className = "flex flex-wrap gap-1";
-                
-                if (row.type === 'z') {
-                    ['f1','f2','f3','f4','j1','j2','j3'].forEach(id => createPickerTile(id, listEl, false));
-                } else {
-                    for(let i=1; i<=9; i++) createPickerTile(row.type+i, listEl, true, i);
-                }
-                rowEl.appendChild(listEl);
-                picker.appendChild(rowEl);
+                const listEl = document.createElement('div'); listEl.className = "flex flex-wrap gap-1";
+                if (row.type === 'z') ['f1','f2','f3','f4','j1','j2','j3'].forEach(id => createPickerTile(id, listEl, false));
+                else for(let i=1; i<=9; i++) createPickerTile(row.type+i, listEl, true, i);
+                rowEl.appendChild(listEl); picker.appendChild(rowEl);
             });
             renderTable();
         }
 
         function createPickerTile(id, container, showNum, num) {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'tile-wrapper';
-            
-            const el = document.createElement('div');
-            el.className = 'tile tile-small';
-            el.innerHTML = `<img src="${getTileUrl(id)}">`;
+            const el = document.createElement('div'); el.className = 'tile tile-small'; el.innerHTML = `<img src="${getTileUrl(id)}">`;
             el.onclick = () => handlePickerClick(id);
-            
+            const wrapper = document.createElement('div'); wrapper.className = 'tile-wrapper';
             wrapper.appendChild(el);
-            if (showNum) {
-                const numEl = document.createElement('div');
-                numEl.className = 'tile-num';
-                numEl.innerText = num;
-                wrapper.appendChild(numEl);
-            }
-            
+            if(showNum) { const n = document.createElement('div'); n.className = 'tile-num'; n.innerText = num; wrapper.appendChild(n); }
             container.appendChild(wrapper);
         }
 
         function handlePickerClick(id) {
             if (gamePhase === 'setup') {
                 if (ctx.me.hand.length < 13) { ctx.me.hand.push(id); ctx.me.hand.sort(); }
-                if (ctx.me.hand.length === 13) { gamePhase = 'playing'; document.getElementById('game-status').innerText = 'Game On'; }
-            } else if (gamePhase === 'my_turn') {
-                // 我摸牌
-                ctx.me.hand.push(id);
-                renderTable();
-                getDiscardRecommendation();
+                checkSetupComplete();
+            } else {
+                saveHistory();
+                if (ctx.turn === 0) {
+                    if (ctx.me.hand.length % 3 !== 1) return alert("请先出牌");
+                    ctx.me.hand.push(id); gamePhase = 'my_turn';
+                    updateAIStatus("Thinking"); checkSelfAction(); getDiscardRecommendation();
+                } else {
+                    const pKey = PLAYER_KEYS[ctx.turn]; ctx[pKey].discards.push(id);
+                    lastDiscard = { player: pKey, tile: id };
+                    checkReaction(id, ctx.turn);
+                }
             }
             renderTable();
         }
 
+        async function checkReaction(tile, source) {
+            try {
+                const res = await fetch('/api/analyze_reaction', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ context: ctx, target_tile: tile, source_seat: source }) });
+                const data = await res.json();
+                if (data.actions && data.actions.length > 0) showReactionModal(data.actions, tile, source);
+                else nextTurn();
+            } catch (e) { nextTurn(); }
+        }
+
+        function setTurn(t) { ctx.turn = t; renderTable(); }
+        function nextTurn() { const seq = [0, 3, 2, 1]; ctx.turn = seq[(seq.indexOf(ctx.turn)+1)%4]; renderTable(); }
+
+        function performMyDiscard(idx) {
+            saveHistory(); const tile = ctx.me.hand.splice(idx, 1)[0]; ctx.me.discards.push(tile);
+            lastDiscard = { player: 'me', tile: tile }; gamePhase = 'playing'; nextTurn();
+        }
+
         function renderTable() {
-            const renderPool = (id, list) => {
-                const el = document.getElementById(id); el.innerHTML = '';
-                list.forEach(t => el.innerHTML += `<div class="tile tile-small opacity-60"><img src="${getTileUrl(t)}"></div>`);
-            };
-            renderPool('pool-me', ctx.me.discards);
-            renderPool('pool-shimo', ctx.shimo.discards);
-            renderPool('pool-duimen', ctx.duimen.discards);
-            renderPool('pool-shang', ctx.shang.discards);
+            [0,1,2,3].forEach(t => { document.getElementById(`label-${t}`).className = (ctx.turn === t) ? 'player-label active' : 'player-label'; });
+            document.getElementById('val-prevalent').innerText = WIND_NAMES[ctx.prevalent_wind];
+            document.getElementById('val-seat').innerText = WIND_NAMES[ctx.seat_wind];
+            const hints = ["我方摸牌", "左家弃牌", "对家弃牌", "下家弃牌"];
+            document.getElementById('picker-hint').innerText = (gamePhase === 'setup') ? "设置起手13张" : `点击牌库 = ${hints[ctx.turn]}`;
+            
+            PLAYER_KEYS.forEach(pKey => {
+                const p = ctx[pKey];
+                const poolId = pKey === 'me' ? 'pool-me' : `pool-${pKey}`;
+                const poolEl = document.getElementById(poolId); poolEl.innerHTML = '';
+                p.discards.forEach(t => poolEl.innerHTML += `<div class="tile tile-small opacity-60"><img src="${getTileUrl(t)}"></div>`);
+                
+                const packId = pKey === 'me' ? 'my-packs' : `packs-${pKey}`;
+                const packEl = document.getElementById(packId); packEl.innerHTML = '';
+                p.packs.forEach(pk => {
+                    const d = document.createElement('div'); d.className = 'flex bg-black/20 p-0.5 rounded gap-0.5';
+                    const img = (t) => `<img src="${getTileUrl(t)}" class="${pKey === 'me' ? 'w-8' : 'w-6'}">`;
+                    if(pk.type === 'CHI') {
+                        const pre = pk.tile[0]; const n = parseInt(pk.tile[1]);
+                        d.innerHTML = img(pre+(n-1)) + img(pre+n) + img(pre+(n+1));
+                    } else if(pk.type === 'PENG') d.innerHTML = img(pk.tile).repeat(3);
+                    else d.innerHTML = img(pk.tile).repeat(4);
+                    packEl.appendChild(d);
+                });
+            });
 
             const handEl = document.getElementById('my-hand'); handEl.innerHTML = '';
             ctx.me.hand.forEach((t, i) => {
-                const el = document.createElement('div');
-                el.className = 'tile';
-                el.innerHTML = `<img src="${getTileUrl(t)}">`;
-                if (gamePhase === 'my_turn') {
-                    el.onclick = () => performDiscard(i);
-                }
+                const el = document.createElement('div'); el.className = 'tile'; el.innerHTML = `<img src="${getTileUrl(t)}">`;
+                if(gamePhase === 'my_turn' && ctx.turn === 0 && ctx.me.hand.length % 3 === 2) el.onclick = () => performMyDiscard(i);
                 handEl.appendChild(el);
             });
-
-            document.getElementById('val-prevalent').innerText = WIND_NAMES[ctx.prevalent_wind];
-            document.getElementById('val-seat').innerText = WIND_NAMES[ctx.seat_wind];
         }
 
-        // --- Game Flow Logic ---
-
-        function startMyTurn() {
-            if (ctx.me.hand.length !== 13) return alert("请先录入13张起手牌");
-            gamePhase = 'my_turn';
-            document.getElementById('picker-title').innerText = "Draw a Tile";
-            document.getElementById('game-status').innerText = "Your Turn (Draw)";
-            renderTable();
-        }
-
-        async function performDiscard(index) {
-            const tile = ctx.me.hand.splice(index, 1)[0];
-            ctx.me.discards.push(tile);
-            gamePhase = 'playing';
-            document.getElementById('picker-title').innerText = "Waiting for events";
-            document.getElementById('game-status').innerText = "Opponent Turn";
-            document.getElementById('rec-container').innerHTML = '<div class="text-center py-12 opacity-20"><p class="text-sm font-bold">等待对手操作...</p></div>';
-            renderTable();
-        }
-
-        function showOpponentDiscardModal() {
+        // --- Improved Meld Logic ---
+        function showMeldModal() {
             document.getElementById('modal-overlay').classList.remove('hidden');
-            document.getElementById('modal-opponent').classList.remove('hidden');
-            const grid = document.getElementById('modal-tile-grid'); grid.innerHTML = '';
-            Object.keys(TILE_MAP).forEach(id => {
-                const el = document.createElement('div');
-                el.className = `tile tile-small ${tempTile === id ? 'ring-4 ring-blue-500' : ''}`;
-                el.innerHTML = `<img src="${getTileUrl(id)}">`;
-                el.onclick = () => { tempTile = id; showOpponentDiscardModal(); };
-                grid.appendChild(el);
-            });
+            document.getElementById('modal-meld').classList.remove('hidden');
+            meldState = { target: null, type: null, middleTile: null };
+            updateMeldUI();
         }
 
-        function selSource(s) {
-            tempSource = s;
-            [1,2,3].forEach(x => document.getElementById(`src-${x}`).className = `p-4 rounded-2xl border transition-all ${x===s?'bg-blue-600 border-blue-400 font-black':'bg-white/5 border-white/10 text-gray-500'}`);
-        }
+        function setMeldTarget(t) { meldState.target = t; updateMeldUI(); }
+        function setMeldType(t) { meldState.type = t; updateMeldUI(); }
 
-        async function confirmOpponentDiscard() {
-            if (!tempSource || !tempTile) return alert("请选择来源和牌张");
-            const tile = tempTile; const source = tempSource;
-            closeModals();
+        function updateMeldUI() {
+            [1,2,3].forEach(t => document.getElementById(`meld-target-${t}`).className = `meld-opt-btn p-3 rounded-lg border text-xs font-bold transition-all ${meldState.target===t ? 'active bg-purple-500 border-purple-500 text-white' : 'bg-white/5 border-white/10'}`);
+            ['CHI','PENG','GANG','ANGANG'].forEach(t => document.getElementById(`meld-type-${t}`).className = `meld-opt-btn p-2 rounded-lg border text-[10px] font-bold transition-all ${meldState.type===t ? 'active bg-purple-500 border-purple-500 text-white' : 'bg-white/5 border-white/10'}`);
             
-            // 将牌加入对应玩家的弃牌池
-            const players = [null, 'shang', 'duimen', 'shimo'];
-            ctx[players[source]].discards.push(tile);
-            renderTable();
+            const grid = document.getElementById('meld-options-grid'); grid.innerHTML = '';
+            if (!lastDiscard && meldState.type !== 'ANGANG') { grid.innerHTML = '<p class="text-[10px] text-red-400">场上没有最后弃牌，无法鸣牌</p>'; return; }
 
-            // 调用 Reaction API
-            try {
-                const res = await fetch('/api/analyze_reaction', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ context: ctx, target_tile: tile, source_seat: source })
-                });
-                const data = await res.json();
-                if (data.actions && data.actions.length > 0) {
-                    showReactionModal(data.actions, tile, source);
+            const t = lastDiscard ? lastDiscard.tile : null;
+            if (meldState.type === 'CHI' && t) {
+                const pre = t[0]; const n = parseInt(t[1]);
+                if (['w','t','b'].includes(pre)) {
+                    const chiPlans = [];
+                    if (n >= 3) chiPlans.push({ label: `${n-2}${n-1}-${n}`, middle: pre+(n-1) });
+                    if (n >= 2 && n <= 8) chiPlans.push({ label: `${n-1}-${n}-${n+1}`, middle: pre+n });
+                    if (n <= 7) chiPlans.push({ label: `${n}-${n+1}${n+2}`, middle: pre+(n+1) });
+                    
+                    chiPlans.forEach(plan => {
+                        const opt = document.createElement('div'); opt.className = `chi-option flex items-center justify-between ${meldState.middleTile === plan.middle ? 'active' : ''}`;
+                        opt.innerHTML = `<span class="text-xs font-bold">${plan.label}</span><div class="flex gap-1"><img src="${getTileUrl(pre+(n-1))}" class="w-4"><img src="${getTileUrl(pre+n)}" class="w-4"><img src="${getTileUrl(pre+(n+1))}" class="w-4"></div>`;
+                        opt.onclick = () => { meldState.middleTile = plan.middle; updateMeldUI(); };
+                        grid.appendChild(opt);
+                    });
                 }
-            } catch (e) { console.error(e); }
-            
-            tempSource = null; tempTile = null;
+            } else if (meldState.type === 'ANGANG') {
+                grid.innerHTML = '<p class="text-[10px] text-gray-400">暗杠请在右侧牌库选牌</p>';
+                // 允许从牌库选
+            } else if (t) {
+                meldState.middleTile = t;
+                grid.innerHTML = `<div class="p-4 bg-white/5 rounded-xl flex items-center gap-4"><img src="${getTileUrl(t)}" class="w-8"><p class="text-xs font-bold">目标牌: ${t.toUpperCase()}</p></div>`;
+            }
+        }
+
+        function confirmMeld() {
+            if (!meldState.target || !meldState.type || (!meldState.middleTile && meldState.type !== 'ANGANG')) return alert("请完整填写");
+            saveHistory();
+            if (meldState.type !== 'ANGANG' && lastDiscard) {
+                const pool = ctx[lastDiscard.player].discards;
+                if(pool.includes(lastDiscard.tile)) pool.splice(pool.lastIndexOf(lastDiscard.tile), 1);
+            }
+            const pKey = PLAYER_KEYS[meldState.target];
+            ctx[pKey].packs.push({ type: meldState.type, tile: meldState.middleTile, offer: 0 });
+            ctx.turn = meldState.target; closeModals(); renderTable();
+        }
+
+        async function checkSelfAction() {
+            try {
+                const res = await fetch('/api/analyze_self_action', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(ctx) });
+                const data = await res.json();
+                if (data.actions && data.actions.length > 0) showReactionModal(data.actions, null, 0);
+            } catch (e) {}
+        }
+
+        async function getDiscardRecommendation() {
+            try {
+                const res = await fetch('/api/recommend_discard', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(ctx) });
+                const data = await res.json();
+                const container = document.getElementById('rec-container'); container.innerHTML = '';
+                data.recommendations.slice(0, 10).forEach((rec, idx) => {
+                    const el = document.createElement('div'); el.className = `p-4 rounded-3xl flex flex-col gap-3 border border-white/5 transition-all ${idx === 0 ? 'bg-white/10 border-l-4 border-amber-500 shadow-2xl' : 'bg-white/5 opacity-60'}`;
+                    let fanDetailsHtml = ''; if (rec.fan_details && rec.fan_details.length > 0 && idx === 0) { fanDetailsHtml = `<div class="mt-1 pt-2 border-t border-white/5 flex flex-wrap gap-1">${rec.fan_details.map(f => `<span class="text-[8px] bg-white/5 px-2 py-0.5 rounded text-gray-400 font-bold">${f.name} ${f.fan}</span>`).join('')}</div>`; }
+                    el.innerHTML = `<div class="flex items-center gap-4"><div class="tile ${idx === 0 ? '' : 'tile-small'} shadow-none m-0 shrink-0">${idx === 0 ? '<div class="recommend-badge">推荐</div>' : ''}<img src="${getTileUrl(rec.discard)}"></div><div class="flex-1 min-w-0"><div class="flex gap-2 mb-1.5"><span class="shanten-badge ${rec.shanten <= 0 ? 'bg-red-500' : 'bg-blue-500'}">向听 ${rec.shanten}</span><span class="shanten-badge bg-emerald-500">进张 ${rec.ukeire_count}</span></div><p class="text-[10px] text-gray-400">潜力: <span class="text-white font-black">${rec.max_fan}番</span> ${rec.is_8fan_safe ? '✅' : '⚠️'}</p></div></div>${fanDetailsHtml}`;
+                    container.appendChild(el);
+                });
+                updateAIStatus("Ready");
+            } catch (e) { updateAIStatus("Error"); }
         }
 
         function showReactionModal(actions, tile, source) {
@@ -392,93 +403,24 @@
             document.getElementById('modal-reaction').classList.remove('hidden');
             const list = document.getElementById('reaction-list'); list.innerHTML = '';
             actions.forEach(act => {
-                const item = document.createElement('div');
-                item.className = "flex items-center justify-between p-5 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 cursor-pointer transition-all";
-                item.onclick = () => executeAction(act, tile, source);
-                
-                let detailHtml = '';
-                if(act.type === 'HU') detailHtml = `<span class="text-amber-400 font-black">${act.fan}番</span>`;
-                else detailHtml = `<span class="text-gray-400">向听 ${act.shanten_after}</span>`;
-
-                item.innerHTML = `
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-black">${act.type}</div>
-                        <div>
-                            <p class="font-black">${act.type === 'HU' ? '荣和' : act.type}</p>
-                            <p class="text-[10px] text-gray-500">${act.description || '点击执行此操作'}</p>
-                        </div>
-                    </div>
-                    <div class="text-right">${detailHtml}</div>
-                `;
+                const item = document.createElement('div'); item.className = "flex flex-col gap-3 p-5 bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 cursor-pointer";
+                item.onclick = () => {
+                    saveHistory();
+                    if (act.type === 'PENG') { ctx.me.hand.splice(ctx.me.hand.indexOf(tile), 2); ctx.me.packs.push({ type: 'PENG', tile: tile, offer: source }); ctx.turn = 0; gamePhase = 'my_turn'; }
+                    else if (act.type === 'CHI') { act.combo.forEach(c => ctx.me.hand.splice(ctx.me.hand.indexOf(c), 1)); ctx.me.packs.push({ type: 'CHI', tile: act.middle, offer: source }); ctx.turn = 0; gamePhase = 'my_turn'; }
+                    else if (act.type === 'HU') { alert("胡牌！" + act.fan + "番"); resetAll(); return; }
+                    if(['CHI','PENG','GANG'].includes(act.type)) { const p = ctx[PLAYER_KEYS[source]].discards; if(p.length>0) p.pop(); }
+                    closeModals(); renderTable(); if(ctx.turn === 0) getDiscardRecommendation();
+                };
+                item.innerHTML = `<div class="flex items-center justify-between"><div class="flex items-center gap-4"><div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 font-black">${act.type}</div><div><p class="font-black">${act.type === 'HU' ? '和牌' : act.type}</p><p class="text-[10px] text-gray-500">点击执行</p></div></div><div class="tile tile-small"><img src="${getTileUrl(tile || act.tile)}"></div></div>`;
                 list.appendChild(item);
             });
         }
 
-        function ignoreReaction() { closeModals(); }
-
-        function executeAction(act, tile, source) {
-            // 执行鸣牌逻辑
-            if (act.type === 'PENG') {
-                ctx.me.hand.splice(ctx.me.hand.indexOf(tile), 2);
-                ctx.me.packs.push({ type: 'PENG', tile: tile, offer: source });
-                gamePhase = 'my_turn'; // 鸣牌后轮到我出牌
-                document.getElementById('game-status').innerText = "My Turn (After Peng)";
-            } else if (act.type === 'CHI') {
-                act.combo.forEach(c => ctx.me.hand.splice(ctx.me.hand.indexOf(c), 1));
-                ctx.me.packs.push({ type: 'CHI', tile: act.middle, offer: source });
-                gamePhase = 'my_turn';
-            }
-            // ... 杠和胡的逻辑
-            closeModals();
-            renderTable();
-            if (gamePhase === 'my_turn') getDiscardRecommendation();
-        }
-
-        async function getDiscardRecommendation() {
-            try {
-                const res = await fetch('/api/recommend_discard', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(ctx)
-                });
-                const data = await res.json();
-                renderRecommendations(data.recommendations);
-            } catch (e) { console.error(e); }
-        }
-
-        function renderRecommendations(recs) {
-            const container = document.getElementById('rec-container');
-            container.innerHTML = '';
-            if (!recs || recs.length === 0) return;
-            
-            recs.slice(0, 5).forEach((rec, idx) => {
-                const el = document.createElement('div');
-                el.className = `p-4 rounded-3xl flex items-center gap-4 border border-white/5 transition-all ${idx === 0 ? 'bg-white/10 border-l-4 border-amber-500 shadow-2xl' : 'bg-white/5 opacity-60'}`;
-                el.innerHTML = `
-                    <div class="tile ${idx === 0 ? '' : 'tile-small'} shadow-none m-0 shrink-0">
-                        ${idx === 0 ? '<div class="recommend-badge">BEST</div>' : ''}
-                        <img src="${getTileUrl(rec.discard.toLowerCase())}">
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="flex gap-2 mb-1.5">
-                            <span class="shanten-badge ${rec.shanten <= 0 ? 'bg-red-500' : 'bg-blue-500'}">向听 ${rec.shanten}</span>
-                            <span class="shanten-badge bg-emerald-500">进张 ${rec.ukeire_count}</span>
-                        </div>
-                        <p class="text-[10px] text-gray-400">潜力: <span class="text-white font-black">${rec.max_fan}番</span> ${rec.is_8fan_safe ? '✅' : '⚠️'}</p>
-                    </div>
-                `;
-                container.appendChild(el);
-            });
-        }
-
-        function closeModals() {
-            document.getElementById('modal-overlay').classList.add('hidden');
-            document.getElementById('modal-opponent').classList.add('hidden');
-            document.getElementById('modal-reaction').classList.add('hidden');
-        }
-
+        function ignoreReaction() { closeModals(); if (ctx.turn !== 0) nextTurn(); }
+        function updateAIStatus(s) { const el = document.getElementById('ai-status'); el.className = `w-2 h-2 rounded-full ${s==='Thinking'?'bg-amber-500 animate-pulse':'bg-emerald-500'}`; }
+        function closeModals() { document.getElementById('modal-overlay').classList.add('hidden'); document.getElementById('modal-reaction').classList.add('hidden'); document.getElementById('modal-meld').classList.add('hidden'); }
         function resetAll() { location.reload(); }
-
         window.onload = init;
     </script>
 </body>
