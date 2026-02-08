@@ -109,10 +109,21 @@ def get_total_visible_tiles(ctx: MatchContext) -> List[str]:
     return visible
 
 def calculate_score(shanten: int, max_fan: int, ukeire: int, is_8fan: bool) -> float:
-    """评分公式：向听数 > 8番确定性 > 进张数 > 番数上限"""
+    """
+    评分公式优化：平衡 速度(Shanten) 与 打点(Fan)
+    
+    旧逻辑: Shanten权重 10000, Fan权重 20 -> 极度偏向速度，容易造成无番听牌。
+    新逻辑: 
+    1. 基础分: (10 - shanten) * 10000
+    2. 番数分: max_fan * 2000 
+       - 意味着: 5番的价值 ≈ 1向听的差距。
+       - 如果为了凑8番(16000分)而后退一步(损失10000分)，AI现在会认为值得 (净赚6000)。
+    3. 8番奖励: 额外 +5000 (确保8番是质变)
+    """
     base = (10 - shanten) * 10000
-    fan_bonus = 5000 if is_8fan else (max_fan * 20)
-    return base + fan_bonus + ukeire
+    fan_score = max_fan * 2000
+    fan_bonus = 5000 if is_8fan else 0
+    return base + fan_score + fan_bonus + ukeire
 
 # --- API 路由 ---
 
@@ -124,7 +135,8 @@ async def index(request: Request):
 async def recommend_discard(ctx: MatchContext):
     """我方回合：计算打出哪张牌最优"""
     try:
-        hand_tiles = sorted([normalize_tile(t) for t in ctx.me.hand])
+        ctx.me.hand.sort() # 强制后端排序
+        hand_tiles = [normalize_tile(t) for t in ctx.me.hand]
         current_packs = parse_py_packs(ctx.me.packs)
         visible_tiles = get_total_visible_tiles(ctx)
         
