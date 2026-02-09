@@ -8,6 +8,8 @@ class MeldAction(BaseModel):
     type: str # "CHI", "PENG", "GANG", "HU", "PASS"
     tile: str
     score: float
+    fan: Optional[int] = None
+    fan_details: List[Dict] = []
     discard: Optional[str] = None
     combo: List[str] = []
 
@@ -42,7 +44,13 @@ class MeldEvaluator:
                 score = self.engine._compute_unified_score(
                     progress, -1, 0, fan, 1.0, True
                 )
-                return MeldAction(type="HU", tile=target, score=score)
+                return MeldAction(
+                    type="HU", 
+                    tile=target, 
+                    score=score, 
+                    fan=fan,
+                    fan_details=[{"name": f[1], "fan": f[0]} for f in res]
+                )
         except:
             pass
         return None

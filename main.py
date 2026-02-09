@@ -105,10 +105,12 @@ async def analyze_reaction(req: ReactionRequest):
             act = {
                 "type": res.type,
                 "tile": res.tile,
-                "score": res.score
+                "score": res.score,
+                "fan": res.fan,
+                "fan_details": res.fan_details
             }
             if res.type == "HU":
-                act["description"] = f"荣和" # 后续可以丰富番数信息
+                act["description"] = f"荣和"
             elif res.type == "PENG":
                 act["discard_suggestion"] = res.discard
             elif res.type == "CHI":

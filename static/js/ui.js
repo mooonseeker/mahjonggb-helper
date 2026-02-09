@@ -48,12 +48,12 @@ export function renderTable() {
     const pWind = document.getElementById('val-prevalent');
     if(pWind) {
         pWind.innerText = WIND_NAMES[state.ctx.prevalent_wind];
-        pWind.className = `text-3xl font-black ${state.ctx.prevalent_wind===0?'text-amber-500':'text-gray-300'}`;
+        pWind.className = `text-3xl font-black text-amber-500`;
     }
     const sWind = document.getElementById('val-seat');
     if(sWind) {
         sWind.innerText = WIND_NAMES[state.ctx.seat_wind];
-        sWind.className = `text-3xl font-black ${state.ctx.seat_wind===0?'text-emerald-500':'text-gray-300'}`;
+        sWind.className = `text-3xl font-black text-emerald-500`;
     }
 
     // 2. Player Labels & Pools

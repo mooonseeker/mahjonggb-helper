@@ -103,20 +103,6 @@ export function setTurn(turn) {
     persist();
 }
 
-export function nextTurn() {
-    // 逆时针轮转: Me(0) -> Shimo(3) -> Duimen(2) -> Shang(1) -> Me(0)
-    const current = typeof state.turn === 'number' ? state.turn : parseInt(state.turn);
-    
-    let next = 0;
-    if (current === 0) next = 3;
-    else if (current === 3) next = 2;
-    else if (current === 2) next = 1;
-    else next = 0;
-    
-    state.turn = next;
-    persist();
-}
-
 export function togglePrevalent() {
     state.ctx.prevalent_wind = (state.ctx.prevalent_wind + 1) % 4;
     persist();
