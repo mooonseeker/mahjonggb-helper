@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>国标麻将助手</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/Hatsu.svg" />
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="/static/css/style.css" />
   </head>
@@ -11,36 +12,46 @@
     <!-- 左侧：战局中心 -->
     <div class="flex-grow h-full min-w-0">
       <div class="mahjong-table h-full w-full">
+        <!-- 对家 -->
         <div style="grid-area: top" class="flex flex-col items-center min-h-0">
-          <span id="label-2" class="player-label">对家 (Opposite)</span>
+          <div id="packs-duimen" class="flex h-10 gap-1 mb-2"></div>
           <div
             id="pool-duimen"
             class="discard-pool w-64 h-24 flex-shrink-0"
           ></div>
-          <div id="packs-duimen" class="flex mt-2 h-10 gap-1"></div>
+          <span id="label-2" class="player-label mt-2">对家 (Opposite)</span>
         </div>
+
+        <!-- 上家 -->
         <div
           style="grid-area: left"
-          class="flex flex-col items-center justify-center min-h-0"
+          class="flex flex-row items-center justify-end min-h-0 pr-4"
         >
-          <span id="label-1" class="player-label">上家 (Left)</span>
+          <div class="flex flex-col items-center mr-4">
+             <span id="label-1" class="player-label mb-2">上家</span>
+             <div id="packs-shang" class="flex flex-col gap-1"></div>
+          </div>
           <div
             id="pool-shang"
             class="discard-pool w-32 h-64 flex-shrink-0"
           ></div>
-          <div id="packs-shang" class="flex flex-col mt-2 w-10 gap-1"></div>
         </div>
+
+        <!-- 下家 -->
         <div
           style="grid-area: right"
-          class="flex flex-col items-center justify-center min-h-0"
+          class="flex flex-row items-center justify-start min-h-0 pl-4"
         >
-          <span id="label-3" class="player-label">下家 (Right)</span>
           <div
             id="pool-shimo"
             class="discard-pool w-32 h-64 flex-shrink-0"
           ></div>
-          <div id="packs-shimo" class="flex flex-col mt-2 w-10 gap-1"></div>
+          <div class="flex flex-col items-center ml-4">
+             <span id="label-3" class="player-label mb-2">下家</span>
+             <div id="packs-shimo" class="flex flex-col gap-1"></div>
+          </div>
         </div>
+
         <div
           style="grid-area: mid"
           class="flex flex-col items-center justify-center"
@@ -83,20 +94,22 @@
             </div>
           </div>
         </div>
+
+        <!-- 我 -->
         <div
           style="grid-area: bot"
-          class="flex flex-col items-center justify-end min-h-0 pb-2"
+          class="flex flex-col items-center justify-start min-h-0 pt-2"
         >
-          <div id="my-packs" class="flex gap-2 mb-4 h-14 items-end"></div>
-          <div
-            class="flex gap-1.5 justify-center mb-2 h-16 items-end"
-            id="my-hand"
-          ></div>
-          <span id="label-0" class="player-label">我 (Me)</span>
           <div
             id="pool-me"
-            class="discard-pool w-64 h-20 opacity-50 flex-shrink-0"
+            class="discard-pool w-64 h-24 opacity-70 flex-shrink-0 mb-4"
           ></div>
+          <span id="label-0" class="player-label mb-2">我 (Me)</span>
+          <div
+            class="flex gap-1.5 justify-center mb-4 h-16 items-end"
+            id="my-hand"
+          ></div>
+          <div id="my-packs" class="flex gap-2 h-14 items-end"></div>
         </div>
       </div>
     </div>
@@ -111,6 +124,18 @@
             对局控制
           </h3>
           <div class="flex gap-2">
+            <button
+              onclick="exportStateJson()"
+              class="text-[10px] font-black text-blue-500 hover:text-blue-400 transition-colors"
+            >
+              导出
+            </button>
+            <button
+              onclick="importStateJson()"
+              class="text-[10px] font-black text-emerald-500 hover:text-emerald-400 transition-colors"
+            >
+              导入
+            </button>
             <button
               onclick="undo()"
               class="text-[10px] font-black text-amber-500 hover:text-amber-400 transition-colors"

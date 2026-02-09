@@ -110,7 +110,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mahjong-helper"
+name = "mahjonggb-helper"
 version = "0.2.0"
 source = { virtual = "." }
 dependencies = [

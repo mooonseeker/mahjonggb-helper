@@ -119,6 +119,11 @@ function renderPack(pack) {
 }
 
 // --- Sidebar / Modals ---
+export function clearRecommendations() {
+    const container = document.getElementById('rec-container');
+    if (container) container.innerHTML = '';
+}
+
 export function renderRecommendations(recommendations) {
     const container = document.getElementById('rec-container');
     if(!container) return;

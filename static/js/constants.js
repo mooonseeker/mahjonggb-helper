@@ -1,4 +1,4 @@
-export const STATIC_BASE = '/static/';
+export const STATIC_BASE = '/static/images/';
 
 export const TILE_MAP = {
     'w1': 'Man1.svg', 'w2': 'Man2.svg', 'w3': 'Man3.svg', 'w4': 'Man4.svg', 'w5': 'Man5.svg', 'w6': 'Man6.svg', 'w7': 'Man7.svg', 'w8': 'Man8.svg', 'w9': 'Man9.svg',

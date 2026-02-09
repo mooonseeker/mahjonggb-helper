@@ -14,7 +14,7 @@ class Recommendation(BaseModel):
     discard: str
     shanten: int
     ukeire_count: int
-    max_fan: int
+    max_fan: float
     is_8fan_safe: bool
     score: float
     fan_details: List[FanDetail] = []

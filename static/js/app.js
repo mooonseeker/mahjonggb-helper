@@ -1,28 +1,60 @@
-import { state, saveHistory, undo as undoState, resetState, setGamePhase, setLastDiscard, setMeldTarget as stateSetMeldTarget, setMeldType as stateSetMeldType, updateMeldState, setTurn as stateSetTurn, togglePrevalent as stateTogglePrevalent, toggleSeat as stateToggleSeat } from './state.js';
+import { state, saveHistory, undo as undoState, resetState, setGamePhase, setLastDiscard, setMeldTarget as stateSetMeldTarget, setMeldType as stateSetMeldType, updateMeldState, setTurn as stateSetTurn, togglePrevalent as stateTogglePrevalent, toggleSeat as stateToggleSeat, exportState, importState, persist } from './state.js';
 import * as UI from './ui.js';
 import * as API from './api.js';
 import { PLAYER_KEYS } from './constants.js';
 
 // --- Core Logic ---
 
+function nextTurn() {
+    const current = typeof state.turn === 'number' ? state.turn : parseInt(state.turn);
+    console.log(`[nextTurn] Switching turn from ${current}`);
+    
+    // 逆时针: Me(0) -> Shimo(3) -> Duimen(2) -> Shang(1) -> Me(0)
+    let next = 0;
+    if (current === 0) next = 3;
+    else if (current === 3) next = 2;
+    else if (current === 2) next = 1;
+    else next = 0;
+    
+    state.turn = next;
+    console.log(`[nextTurn] New turn: ${state.turn}`);
+    
+    persist();
+    
+    if (state.turn !== 0) {
+        UI.clearRecommendations();
+    }
+    UI.renderTable();
+}
+
 async function getDiscardRecommendation() {
     UI.updateAIStatus("Thinking", 'AI 思考中...');
-    const data = await API.fetchDiscardRecommendation(state.ctx);
-    
-    if (data.recommendations) {
-        UI.renderRecommendations(data.recommendations);
-        UI.updateAIStatus("Ready", 'AI 建议就绪');
-    } else {
-        UI.updateAIStatus("Error", 'AI 服务错误');
+    try {
+        const data = await API.fetchDiscardRecommendation(state.ctx);
+        if (data.recommendations) {
+            UI.renderRecommendations(data.recommendations);
+            UI.updateAIStatus("Ready", 'AI 建议就绪');
+        } else {
+            UI.updateAIStatus("Error", 'AI 服务错误');
+        }
+    } catch (e) {
+        console.error("AI Error:", e);
+        UI.updateAIStatus("Error", '请求失败');
     }
 }
 
 async function checkReaction(tile, source) {
-    const data = await API.fetchReactionAnalysis(state.ctx, tile, source);
-    if (data.actions && data.actions.length > 0) {
-        UI.renderReactionSidebar(data.actions, tile, source);
-        UI.updateAIStatus("Thinking", '请选择行动');
-    } else {
+    try {
+        const data = await API.fetchReactionAnalysis(state.ctx, tile, source);
+        if (data.actions && data.actions.length > 0) {
+            UI.renderReactionSidebar(data.actions, tile, source);
+            UI.updateAIStatus("Thinking", '请选择行动');
+        } else {
+            nextTurn();
+        }
+    } catch (e) {
+        console.error("Reaction Check Error:", e);
+        // Fallback to next turn on error to prevent getting stuck
         nextTurn();
     }
 }
@@ -32,14 +64,6 @@ async function checkSelfAction() {
     if (data.actions && data.actions.length > 0) {
         UI.renderReactionSidebar(data.actions, null, 0);
     }
-}
-
-function nextTurn() {
-    const order = [0, 3, 2, 1];
-    const currentIdx = order.indexOf(state.turn);
-    const nextIdx = (currentIdx + 1) % 4;
-    state.turn = order[nextIdx];
-    UI.renderTable();
 }
 
 function closeModals() {
@@ -100,8 +124,8 @@ window.discardTile = function(tile) {
     setLastDiscard('me', target);
     
     state.ctx.me.hand.sort();
-    UI.renderTable();
     
+    // 切换到下一家
     nextTurn(); 
 };
 
@@ -117,7 +141,7 @@ window.executeAction = function(act, tile, source) {
     if (act.type === 'PENG') { 
         removeTiles([tile, tile]);
         state.ctx.me.packs.push({ type: 'PENG', tile: tile.toLowerCase(), offer: source }); 
-        state.turn = 0; setGamePhase('playing'); 
+        stateSetTurn(0); setGamePhase('playing'); 
     }
     else if (act.type === 'CHI') { 
         const targetTileLower = tile.toLowerCase();
@@ -128,24 +152,24 @@ window.executeAction = function(act, tile, source) {
         }
         removeTiles(comboClone);
         state.ctx.me.packs.push({ type: 'CHI', tile: act.middle.toLowerCase(), offer: 1 }); 
-        state.turn = 0; setGamePhase('playing'); 
+        stateSetTurn(0); setGamePhase('playing'); 
     }
     else if (act.type === 'GANG') {
         removeTiles([tile, tile, tile]);
         state.ctx.me.packs.push({ type: 'GANG', tile: tile.toLowerCase(), offer: source });
-        state.turn = 0; setGamePhase('playing');
+        stateSetTurn(0); setGamePhase('playing');
     }
     else if (act.type === 'ANGANG') {
         removeTiles([act.tile, act.tile, act.tile, act.tile]);
         state.ctx.me.packs.push({ type: 'ANGANG', tile: act.tile.toLowerCase(), offer: 0 });
-        state.turn = 0; setGamePhase('playing');
+        stateSetTurn(0); setGamePhase('playing');
     }
     else if (act.type === 'JIA-GANG') {
         removeTiles([act.tile]);
         const target = act.tile.toLowerCase();
         const pIdx = state.ctx.me.packs.findIndex(p => p.type === 'PENG' && p.tile.toLowerCase() === target);
         if (pIdx !== -1) state.ctx.me.packs[pIdx].type = 'GANG';
-        state.turn = 0; setGamePhase('playing');
+        stateSetTurn(0); setGamePhase('playing');
     }
     else if (act.type === 'HU') { 
         alert("胡牌！" + (act.fan || '') + "番"); 
@@ -181,7 +205,10 @@ window.undo = function() {
 };
 
 window.resetAll = function() {
-    if(confirm("确定重置对局？")) location.reload();
+    if(confirm("确定重置对局？")) {
+        resetState();
+        location.reload();
+    }
 };
 
 window.togglePrevalent = function() {
@@ -202,6 +229,22 @@ window.setTurn = function(t) {
         if (state.ctx.me.hand.length % 3 === 2) {
             getDiscardRecommendation();
         }
+    }
+};
+
+window.exportStateJson = function() {
+    const json = exportState();
+    navigator.clipboard.writeText(json).then(() => {
+        alert("战局数据已复制到剪贴板");
+    });
+};
+
+window.importStateJson = function() {
+    const json = prompt("请粘贴战局 JSON 数据:");
+    if (json && importState(json)) {
+        location.reload();
+    } else if (json) {
+        alert("导入失败，请检查数据格式");
     }
 };
 
@@ -241,7 +284,7 @@ window.confirmMeld = function() {
         if (state.ctx[srcKey].discards.length > 0) state.ctx[srcKey].discards.pop();
         
         state.ctx[PLAYER_KEYS[state.meldState.target]].packs.push({ type: state.meldState.type, tile: tile, offer: 1 }); 
-        state.turn = state.meldState.target;
+        stateSetTurn(state.meldState.target);
     }
     
     closeModals();
@@ -255,4 +298,7 @@ window.closeModals = closeModals;
 window.onload = function() {
     UI.initPicker();
     UI.renderTable();
+    if (state.turn === 0 && state.ctx.me.hand.length % 3 === 2) {
+        getDiscardRecommendation();
+    }
 };
