@@ -27,7 +27,7 @@ export function updateGuidance() {
         el.innerText = `设定中: 选好手牌 (${state.ctx.me.hand.length}/13)`;
         el.className = "text-[12px] font-black tracking-widest text-amber-500 uppercase";
     } else {
-        if (state.ctx.turn === 0) {
+        if (state.turn === 0) {
             if (state.ctx.me.hand.length % 3 === 2) {
                 el.innerText = "请从手牌中选择一张切掉";
                 el.className = "text-[12px] font-black tracking-widest text-emerald-400 uppercase animate-pulse";
@@ -36,7 +36,7 @@ export function updateGuidance() {
                 el.className = "text-[12px] font-black tracking-widest text-blue-400 uppercase";
             }
         } else {
-            el.innerText = `等待 ${PLAYER_NAMES[state.ctx.turn]} 出牌...`;
+            el.innerText = `等待 ${PLAYER_NAMES[state.turn]} 出牌...`;
             el.className = "text-[12px] font-black tracking-widest text-gray-400 uppercase";
         }
     }
@@ -61,7 +61,7 @@ export function renderTable() {
         const label = document.getElementById(`label-${idx}`);
         const pool = document.getElementById(`pool-${key}`);
         
-        if (state.ctx.turn === idx && state.gamePhase !== 'setup') {
+        if (state.turn === idx && state.gamePhase !== 'setup') {
             if (label) label.classList.add('active');
             if (pool) pool.classList.add('active');
         } else {
@@ -126,22 +126,32 @@ export function renderRecommendations(recommendations) {
 
     recommendations.slice(0, 10).forEach((rec, idx) => {
         const el = document.createElement('div');
-        el.className = `p-3 rounded-2xl flex items-center justify-between border ${idx===0 ? 'bg-amber-500/10 border-amber-500/50' : 'bg-white/5 border-white/5'}`;
+        el.className = `group p-3 rounded-2xl flex flex-col gap-2 border cursor-pointer transition-all ${idx===0 ? 'bg-amber-500/10 border-amber-500/50' : 'bg-white/5 border-white/5 hover:bg-white/10'}`;
+        
+        const fanDetailsHtml = rec.fan_details && rec.fan_details.length > 0 
+            ? `<div class="hidden group-hover:block mt-2 pt-2 border-t border-white/10">
+                ${rec.fan_details.map(f => `<div class="flex justify-between text-[10px] text-gray-400"><span>${f.name}</span><span>${f.fan}番</span></div>`).join('')}
+               </div>`
+            : '';
+
         el.innerHTML = `
-            <div class="flex items-center gap-3">
-                <div class="tile tile-small m-0"><img src="${getTileUrl(rec.discard)}"></div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs font-black">打 ${rec.discard}</span>
-                        <span class="shanten-badge ${rec.shanten===0?'bg-emerald-500':'bg-gray-600'}">${rec.shanten}向听</span>
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="tile tile-small m-0"><img src="${getTileUrl(rec.discard)}"></div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-black">打 ${rec.discard}</span>
+                            <span class="shanten-badge ${rec.shanten===0?'bg-emerald-500':'bg-gray-600'}">${rec.shanten}向听</span>
+                        </div>
+                        <div class="text-[10px] text-gray-500 mt-1">进张: ${rec.ukeire_count} | 评分: ${Math.round(rec.score)}</div>
                     </div>
-                    <div class="text-[10px] text-gray-500 mt-1">进张: ${rec.ukeire_count} | 分数: ${Math.round(rec.score)}</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs font-black text-amber-500">${rec.max_fan}番</div>
+                    ${rec.is_8fan_safe ? '<span class="text-[8px] bg-red-500/20 text-red-400 px-1 rounded">8番定</span>' : ''}
                 </div>
             </div>
-            <div class="text-right">
-                <div class="text-xs font-black text-amber-500">${rec.max_fan}番</div>
-                ${rec.is_8fan_safe ? '<span class="text-[8px] bg-red-500/20 text-red-400 px-1 rounded">8番定</span>' : ''}
-            </div>
+            ${fanDetailsHtml}
         `;
         el.onclick = () => window.discardTile(rec.discard);
         container.appendChild(el);

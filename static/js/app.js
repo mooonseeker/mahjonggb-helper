@@ -36,9 +36,9 @@ async function checkSelfAction() {
 
 function nextTurn() {
     const order = [0, 3, 2, 1];
-    const currentIdx = order.indexOf(state.ctx.turn);
+    const currentIdx = order.indexOf(state.turn);
     const nextIdx = (currentIdx + 1) % 4;
-    state.ctx.turn = order[nextIdx];
+    state.turn = order[nextIdx];
     UI.renderTable();
 }
 
@@ -61,12 +61,12 @@ window.handlePickerClick = function(id) {
             setGamePhase('playing');
         }
     } else {
-        if (state.ctx.turn !== 0) {
+        if (state.turn !== 0) {
             saveHistory();
-            const pKey = PLAYER_KEYS[state.ctx.turn];
+            const pKey = PLAYER_KEYS[state.turn];
             state.ctx[pKey].discards.push(tileId);
             setLastDiscard(pKey, tileId);
-            checkReaction(tileId, state.ctx.turn);
+            checkReaction(tileId, state.turn);
         } else {
             if (state.ctx.me.hand.length % 3 === 1) {
                 saveHistory();
@@ -84,7 +84,7 @@ window.handlePickerClick = function(id) {
 };
 
 window.discardTile = function(tile) {
-    if (state.ctx.turn !== 0) return alert("现在不是你的回合");
+    if (state.turn !== 0) return alert("现在不是你的回合");
     if (state.ctx.me.hand.length % 3 !== 2) return alert("请先摸牌");
     
     saveHistory();
@@ -117,7 +117,7 @@ window.executeAction = function(act, tile, source) {
     if (act.type === 'PENG') { 
         removeTiles([tile, tile]);
         state.ctx.me.packs.push({ type: 'PENG', tile: tile.toLowerCase(), offer: source }); 
-        state.ctx.turn = 0; setGamePhase('my_turn'); 
+        state.turn = 0; setGamePhase('playing'); 
     }
     else if (act.type === 'CHI') { 
         const targetTileLower = tile.toLowerCase();
@@ -128,24 +128,24 @@ window.executeAction = function(act, tile, source) {
         }
         removeTiles(comboClone);
         state.ctx.me.packs.push({ type: 'CHI', tile: act.middle.toLowerCase(), offer: 1 }); 
-        state.ctx.turn = 0; setGamePhase('my_turn'); 
+        state.turn = 0; setGamePhase('playing'); 
     }
     else if (act.type === 'GANG') {
         removeTiles([tile, tile, tile]);
         state.ctx.me.packs.push({ type: 'GANG', tile: tile.toLowerCase(), offer: source });
-        state.ctx.turn = 0; setGamePhase('my_turn');
+        state.turn = 0; setGamePhase('playing');
     }
     else if (act.type === 'ANGANG') {
         removeTiles([act.tile, act.tile, act.tile, act.tile]);
         state.ctx.me.packs.push({ type: 'ANGANG', tile: act.tile.toLowerCase(), offer: 0 });
-        state.ctx.turn = 0; setGamePhase('my_turn');
+        state.turn = 0; setGamePhase('playing');
     }
     else if (act.type === 'JIA-GANG') {
         removeTiles([act.tile]);
         const target = act.tile.toLowerCase();
         const pIdx = state.ctx.me.packs.findIndex(p => p.type === 'PENG' && p.tile.toLowerCase() === target);
         if (pIdx !== -1) state.ctx.me.packs[pIdx].type = 'GANG';
-        state.ctx.turn = 0; setGamePhase('my_turn');
+        state.turn = 0; setGamePhase('playing');
     }
     else if (act.type === 'HU') { 
         alert("胡牌！" + (act.fan || '') + "番"); 
@@ -160,7 +160,7 @@ window.executeAction = function(act, tile, source) {
     closeModals(); 
     UI.renderTable(); 
     
-    if(state.ctx.turn === 0) {
+    if(state.turn === 0) {
         setTimeout(() => getDiscardRecommendation(), 100);
     }
 };
@@ -199,7 +199,9 @@ window.setTurn = function(t) {
     stateSetTurn(t);
     UI.renderTable();
     if (t === 0) {
-        getDiscardRecommendation();
+        if (state.ctx.me.hand.length % 3 === 2) {
+            getDiscardRecommendation();
+        }
     }
 };
 
@@ -239,7 +241,7 @@ window.confirmMeld = function() {
         if (state.ctx[srcKey].discards.length > 0) state.ctx[srcKey].discards.pop();
         
         state.ctx[PLAYER_KEYS[state.meldState.target]].packs.push({ type: state.meldState.type, tile: tile, offer: 1 }); 
-        state.ctx.turn = state.meldState.target;
+        state.turn = state.meldState.target;
     }
     
     closeModals();

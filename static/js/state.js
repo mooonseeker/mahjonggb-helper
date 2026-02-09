@@ -4,7 +4,6 @@ import { PLAYER_KEYS } from './constants.js';
 const initialCtx = { 
     prevalent_wind: 0, 
     seat_wind: 0, 
-    turn: 0, 
     me: { hand: [], discards: [], packs: [] }, 
     shimo: { discards: [], packs: [] }, 
     duimen: { discards: [], packs: [] }, 
@@ -14,6 +13,7 @@ const initialCtx = {
 // State Container
 export const state = {
     ctx: JSON.parse(JSON.stringify(initialCtx)),
+    turn: 0, // 0: me, 1: shang, 2: duimen, 3: shimo
     history: [],
     lastDiscard: null, // { player: 'me', tile: 'w1' }
     gamePhase: 'setup',
@@ -24,8 +24,8 @@ export const state = {
 export function saveHistory() { 
     state.history.push({ 
         ctx: JSON.parse(JSON.stringify(state.ctx)), 
-        lastDiscard: state.lastDiscard ? {...state.lastDiscard} : null,
-        turn: state.ctx.turn
+        turn: state.turn,
+        lastDiscard: state.lastDiscard ? {...state.lastDiscard} : null
     }); 
     if (state.history.length > 30) state.history.shift(); 
 }
@@ -34,12 +34,14 @@ export function undo() {
     if (state.history.length === 0) return false;
     const s = state.history.pop(); 
     state.ctx = s.ctx; 
+    state.turn = s.turn;
     state.lastDiscard = s.lastDiscard; 
     return true;
 }
 
 export function resetState() {
     state.ctx = JSON.parse(JSON.stringify(initialCtx));
+    state.turn = 0;
     state.history = [];
     state.lastDiscard = null;
     state.gamePhase = 'setup';
@@ -67,7 +69,7 @@ export function updateMeldState(updates) {
 }
 
 export function setTurn(turn) {
-    state.ctx.turn = turn;
+    state.turn = turn;
 }
 
 export function togglePrevalent() {

@@ -1,11 +1,16 @@
 // API Wrapper functions
 
+function cleanCtx(ctx) {
+    const { turn, ...rest } = ctx;
+    return rest;
+}
+
 export async function fetchDiscardRecommendation(ctx) {
     try {
         const res = await fetch('/api/recommend_discard', { 
             method: 'POST', 
             headers: {'Content-Type': 'application/json'}, 
-            body: JSON.stringify(ctx) 
+            body: JSON.stringify(cleanCtx(ctx)) 
         });
         return await res.json();
     } catch (e) {
@@ -19,7 +24,7 @@ export async function fetchReactionAnalysis(ctx, targetTile, sourceSeat) {
         const res = await fetch('/api/analyze_reaction', { 
             method: 'POST', 
             headers: {'Content-Type': 'application/json'}, 
-            body: JSON.stringify({ context: ctx, target_tile: targetTile, source_seat: sourceSeat }) 
+            body: JSON.stringify({ context: cleanCtx(ctx), target_tile: targetTile, source_seat: sourceSeat }) 
         });
         return await res.json();
     } catch (e) {
@@ -33,7 +38,7 @@ export async function fetchSelfActionAnalysis(ctx) {
         const res = await fetch('/api/analyze_self_action', { 
             method: 'POST', 
             headers: {'Content-Type': 'application/json'}, 
-            body: JSON.stringify(ctx) 
+            body: JSON.stringify(cleanCtx(ctx)) 
         });
         return await res.json();
     } catch (e) {
