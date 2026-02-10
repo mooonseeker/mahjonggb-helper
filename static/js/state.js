@@ -16,7 +16,12 @@ function getInitialState() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
         try {
-            return JSON.parse(saved);
+            const parsed = JSON.parse(saved);
+            // Ensure meldState exists even if loaded from storage
+            if (!parsed.meldState) {
+                parsed.meldState = { target: null, type: null, combo: [] };
+            }
+            return parsed;
         } catch (e) {
             console.error("Failed to load state:", e);
         }
@@ -40,7 +45,7 @@ export function persist() {
         turn: state.turn,
         lastDiscard: state.lastDiscard,
         gamePhase: state.gamePhase,
-        // history 不持久化以节省空间，或者也可以选择持久化
+        meldState: state.meldState,
         history: state.history 
     }));
 }
@@ -50,7 +55,8 @@ export function saveHistory() {
     state.history.push({ 
         ctx: JSON.parse(JSON.stringify(state.ctx)), 
         turn: state.turn,
-        lastDiscard: state.lastDiscard ? {...state.lastDiscard} : null
+        lastDiscard: state.lastDiscard ? {...state.lastDiscard} : null,
+        meldState: JSON.parse(JSON.stringify(state.meldState))
     }); 
     if (state.history.length > 30) state.history.shift(); 
     persist();
@@ -62,6 +68,7 @@ export function undo() {
     state.ctx = s.ctx; 
     state.turn = s.turn;
     state.lastDiscard = s.lastDiscard; 
+    if (s.meldState) state.meldState = s.meldState;
     persist();
     return true;
 }
@@ -88,14 +95,17 @@ export function setLastDiscard(playerKey, tile) {
 
 export function setMeldTarget(target) {
     state.meldState.target = target;
+    persist();
 }
 
 export function setMeldType(type) {
     state.meldState.type = type;
+    persist();
 }
 
 export function updateMeldState(updates) {
     Object.assign(state.meldState, updates);
+    persist();
 }
 
 export function setTurn(turn) {
@@ -118,7 +128,8 @@ export function exportState() {
         ctx: state.ctx,
         turn: state.turn,
         lastDiscard: state.lastDiscard,
-        gamePhase: state.gamePhase
+        gamePhase: state.gamePhase,
+        meldState: state.meldState
     }, null, 2);
 }
 
@@ -130,6 +141,7 @@ export function importState(jsonStr) {
             state.turn = data.turn || 0;
             state.lastDiscard = data.lastDiscard || null;
             state.gamePhase = data.gamePhase || 'playing';
+            state.meldState = data.meldState || { target: null, type: null, combo: [] };
             state.history = []; // 导入后清除历史
             persist();
             return true;

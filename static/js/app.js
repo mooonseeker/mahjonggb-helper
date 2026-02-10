@@ -249,8 +249,13 @@ window.executeAction = function (act, tile, source) {
     UI.clearRecommendations();
     UI.renderTable();
 
-    if (state.turn === 0) {
-      setTimeout(() => getDiscardRecommendation(), 100);
+    // Force recommendation refresh if it's now our turn (which it is after most player actions)
+    const turnNum = parseInt(state.turn);
+    if (turnNum === 0) {
+      setTimeout(() => {
+        checkSelfAction();
+        getDiscardRecommendation();
+      }, 100);
     }
   } finally {
     processingTurn = false;

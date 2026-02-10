@@ -35,7 +35,7 @@ class ShantenAnalyzer:
         pack_len = len(packs)
         
         # 1. Standard Pattern (Regular)
-        # RegularShanten supports 1, 4, 7, 10, 13 tiles
+        # RegularShanten supports (3n + 1) tiles: 1, 4, 7, 10, 13
         if hand_len in (1, 4, 7, 10, 13):
             try:
                 s, u = MahjongGB.RegularShanten(hand)

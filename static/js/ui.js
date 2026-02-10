@@ -217,6 +217,8 @@ export function renderReactionSidebar(actions, tile, source) {
 }
 
 export function updateMeldUI() {
+    if (!state.meldState) return;
+    
     [1,2,3].forEach(i => {
         const btn = document.getElementById(`meld-target-${i}`);
         if(btn) {
